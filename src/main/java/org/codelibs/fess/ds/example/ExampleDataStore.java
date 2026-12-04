@@ -171,7 +171,7 @@ public class ExampleDataStore extends AbstractDataStore {
                 callback.store(paramMap, dataMap);
                 crawlerStatsHelper.record(statsKey, StatsAction.FINISHED);
             } catch (final CrawlingAccessException e) {
-                logger.warn("Crawling Access Exception at : {}", dataMap, e);
+                logger.warn("Crawling Access Exception at : record:{}", i, e);
 
                 Throwable target = e;
                 if (target instanceof final MultipleCrawlingAccessException ex) {
@@ -202,7 +202,7 @@ public class ExampleDataStore extends AbstractDataStore {
                 failureUrlService.store(dataConfig, errorName, url, target);
                 crawlerStatsHelper.record(statsKey, StatsAction.ACCESS_EXCEPTION);
             } catch (final Throwable t) {
-                logger.warn("Crawling Access Exception at : {}", dataMap, t);
+                logger.warn("Crawling Access Exception at : record:{}", i, t);
                 final String url = "record:" + i;
                 final FailureUrlService failureUrlService = ComponentUtil.getComponent(FailureUrlService.class);
                 failureUrlService.store(dataConfig, t.getClass().getCanonicalName(), url, t);

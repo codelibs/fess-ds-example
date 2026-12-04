@@ -33,6 +33,12 @@ import org.codelibs.fess.opensearch.config.exentity.DataConfig;
 import org.codelibs.fess.util.ComponentUtil;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInfo;
+import org.apache.logging.log4j.Level;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.core.LogEvent;
+import org.apache.logging.log4j.core.appender.AbstractAppender;
+import org.apache.logging.log4j.core.config.Property;
+import org.codelibs.fess.crawler.exception.CrawlingAccessException;
 
 /**
  * Unit tests for {@link ExampleDataStore}.
@@ -176,6 +182,69 @@ public class ExampleDataStoreTest extends UnitDsTestCase {
 
         // The loop should stop after the aborted record; no further records processed.
         assertEquals(2, callback.getDataMapList().size());
+    }
+
+    @Test
+    public void test_storeData_logsThePositionOfAFailedRecordAndNoneOfItsValues() {
+        final FessConfig fessConfig = ComponentUtil.getFessConfig();
+        final List<String> failureUrls = new ArrayList<>();
+        ComponentUtil.register(new FailureUrlService() {
+            @Override
+            public FailureUrl store(final CrawlingConfig crawlingConfig, final String errorName, final String url, final Throwable e) {
+                failureUrls.add(url);
+                return null;
+            }
+        }, FailureUrlService.class.getCanonicalName());
+        final DataStoreParams paramMap = new DataStoreParams();
+        paramMap.put("data.size", "1");
+        final Map<String, Object> defaultDataMap = new HashMap<>();
+        defaultDataMap.put(fessConfig.getIndexFieldContent(), "SECRET-MARKER");
+
+        for (final RuntimeException failure : new RuntimeException[] { new IllegalStateException("rejected"),
+                new CrawlingAccessException("not accessible") }) {
+            failureUrls.clear();
+            final TestIndexUpdateCallback callback = new TestIndexUpdateCallback() {
+                @Override
+                public void store(final DataStoreParams paramMap, final Map<String, Object> dataMap) {
+                    throw failure;
+                }
+            };
+
+            final List<LogEvent> warnings =
+                    captureWarnings(() -> dataStore.storeData(new DataConfig(), callback, paramMap, new HashMap<>(), defaultDataMap));
+
+            assertEquals(List.of("record:0"), failureUrls);
+            assertEquals(1, warnings.size());
+            assertEquals("Crawling Access Exception at : record:0", warnings.get(0).getMessage().getFormattedMessage());
+            assertTrue(warnings.get(0).getThrown() == failure);
+        }
+    }
+
+    /** Runs the action and returns the events of WARN or above that the data store logged meanwhile. */
+    private List<LogEvent> captureWarnings(final Runnable action) {
+        final List<LogEvent> events = new ArrayList<>();
+        final AbstractAppender appender = new AbstractAppender("warnCapture", null, null, true, Property.EMPTY_ARRAY) {
+            @Override
+            public void append(final LogEvent event) {
+                if (event.getLevel().isMoreSpecificThan(Level.WARN)) {
+                    events.add(event.toImmutable());
+                }
+            }
+        };
+        appender.start();
+        final org.apache.logging.log4j.core.Logger coreLogger =
+                (org.apache.logging.log4j.core.Logger) LogManager.getLogger(ExampleDataStore.class);
+        final Level originalLevel = coreLogger.getLevel();
+        coreLogger.addAppender(appender);
+        coreLogger.setLevel(Level.WARN);
+        try {
+            action.run();
+        } finally {
+            coreLogger.setLevel(originalLevel);
+            coreLogger.removeAppender(appender);
+            appender.stop();
+        }
+        return events;
     }
 
     private Map<String, String> defaultScriptMap() {
