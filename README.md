@@ -195,7 +195,7 @@ limitations under the License.
 
 - **Documentation**: [Fess Documentation](https://fess.codelibs.org/)
 - **Issues**: [GitHub Issues](https://github.com/codelibs/fess-ds-example/issues)
-- **Community**: [Fess Community](https://github.com/codelibs/fess/discussions)
+- **Community**: [Fess Community](https://discuss.codelibs.org/)
 
 ## Related Projects
 
