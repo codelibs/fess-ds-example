@@ -1,7 +1,6 @@
 # Fess Data Store Example
 
 [![Java CI with Maven](https://github.com/codelibs/fess-ds-example/actions/workflows/maven.yml/badge.svg)](https://github.com/codelibs/fess-ds-example/actions/workflows/maven.yml)
-[![Maven Central](https://maven-badges.herokuapp.com/maven-central/org.codelibs.fess/fess-ds-example/badge.svg)](https://maven-badges.herokuapp.com/maven-central/org.codelibs.fess/fess-ds-example)
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
 
 ## Overview
@@ -25,11 +24,7 @@ This project provides an example implementation of a Data Store extension for [F
 
 ## Installation
 
-### Option 1: Download from Maven Repository
-
-Download the latest JAR from [Maven Central](https://repo1.maven.org/maven2/org/codelibs/fess/fess-ds-example/).
-
-### Option 2: Build from Source
+### Build from Source
 
 ```bash
 git clone https://github.com/codelibs/fess-ds-example.git
@@ -37,10 +32,10 @@ cd fess-ds-example
 mvn clean package
 ```
 
-### Option 3: Plugin Installation
+### Plugin Installation
 
-1. Download or build the JAR file
-2. Copy the JAR to your Fess plugin directory
+1. Build the JAR file
+2. Copy the JAR to your Fess plugin directory (`app/WEB-INF/plugin`)
 3. Restart Fess
 4. Follow the [Plugin Administration Guide](https://fess.codelibs.org/15.7/admin/plugin-guide.html) for detailed installation instructions
 
