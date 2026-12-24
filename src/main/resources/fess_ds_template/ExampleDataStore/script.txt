@@ -1,0 +1,4 @@
+title=title
+content=body
+url=url
+created=created
